@@ -16,21 +16,26 @@ seguridad vive en las políticas **RLS** de la base.
    funciones RPC `votar` / `votos_leer`.
 3. En **Project Settings → API** copia la `Project URL` y la `anon public key`.
 
-### 2. Configurar las claves
+### 2. Configuración
 
-En local, copia `.env.example` a `.env` y rellena los valores:
+Las claves **no** están en el repositorio. Se inyectan en el build desde
+variables de entorno:
 
 ```env
 PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
 PUBLIC_SUPABASE_ANON_KEY=tu-anon-key
 ```
 
-En GitHub (para el despliegue), ve a **Settings → Secrets and variables → Actions
-→ Variables** y crea las mismas dos variables. El workflow [`deploy.yml`](.github/workflows/deploy.yml)
-las inyecta en el build.
+- **Local:** copiá `.env.example` a `.env` y rellénalo (`.env` está en
+  `.gitignore`).
+- **GitHub:** en **Settings → Secrets and variables → Actions**, creá
+  `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_ANON_KEY`. Podés usar **Secrets**
+  (recomendado) o **Variables**: el workflow acepta ambos y prefiere los secrets.
+  Después ejecutá de nuevo el workflow **Deploy to GitHub Pages**.
 
-> Si faltan las claves, la sección de comentarios no se renderiza y el resto del
-> sitio funciona igual.
+> Si las variables no están definidas, la sección de comentarios no se renderiza.
+> Ojo: al ser un sitio estático, la `anon key` termina igual en el HTML que recibe
+> el navegador; la seguridad real la dan las políticas RLS.
 
 ### 3. Comentarios públicos
 
