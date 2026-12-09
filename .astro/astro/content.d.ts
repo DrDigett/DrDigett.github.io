@@ -151,23 +151,16 @@ declare module 'astro:content' {
 
 	type ContentEntryMap = {
 		"articulos": {
-"Dark-souls-y.md": {
-	id: "Dark-souls-y.md";
-  slug: "dark-souls-y";
-  body: string;
-  collection: "articulos";
-  data: InferEntrySchema<"articulos">
-} & { render(): Render[".md"] };
-"La-toma-del-software-el-tecno-obrero.md": {
-	id: "La-toma-del-software-el-tecno-obrero.md";
-  slug: "la-toma-del-software-el-tecno-obrero";
-  body: string;
-  collection: "articulos";
-  data: InferEntrySchema<"articulos">
-} & { render(): Render[".md"] };
 "Ser-razonables.md": {
 	id: "Ser-razonables.md";
   slug: "ser-razonables";
+  body: string;
+  collection: "articulos";
+  data: InferEntrySchema<"articulos">
+} & { render(): Render[".md"] };
+"asi-se-calcula-predice-y-sirve-el-desastre-en-peru.md": {
+	id: "asi-se-calcula-predice-y-sirve-el-desastre-en-peru.md";
+  slug: "asi-se-calcula-predice-y-sirve-el-desastre-en-peru";
   body: string;
   collection: "articulos";
   data: InferEntrySchema<"articulos">
@@ -189,13 +182,6 @@ declare module 'astro:content' {
 "breve-prologo-del-exploratory-data-analysis.md": {
 	id: "breve-prologo-del-exploratory-data-analysis.md";
   slug: "breve-prologo-del-exploratory-data-analysis";
-  body: string;
-  collection: "articulos";
-  data: InferEntrySchema<"articulos">
-} & { render(): Render[".md"] };
-"doom-y-doom-2.md": {
-	id: "doom-y-doom-2.md";
-  slug: "doom-y-doom-2";
   body: string;
   collection: "articulos";
   data: InferEntrySchema<"articulos">
