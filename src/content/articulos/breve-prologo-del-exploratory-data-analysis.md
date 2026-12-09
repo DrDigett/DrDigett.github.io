@@ -2,6 +2,8 @@
 title: "Breve prologo del Exploratory Data Analysis"
 date: "25-08-2026"
 image: "https://i.imgur.com/W525sIs.jpeg"
+description: "Notas luego de mi participacion en el curso introductorio de Anlaisis de datos dado por la UNI en su PIT"
+
 ---
 Para hablar sobre el Análisis Exploratorio de Datos (EDA) primero debemos entender en qué contexto se encuentra y en qué momento es protagonista en el proceso de transformación de grandes volúmenes de datos en decisiones y predicciones útiles para el proceso de producción que las requiere.
 

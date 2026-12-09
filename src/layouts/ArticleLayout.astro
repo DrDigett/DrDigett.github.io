@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ArticleEngagement from '../components/ArticleEngagement.astro';
 import type { CollectionEntry } from 'astro:content';
 
 export interface Props {
@@ -32,5 +33,7 @@ const slug = entry.slug;
     <nav class="story-nav" aria-label="Volver a artículos">
       <a href="/articulos/">&larr; Todos los artículos</a>
     </nav>
+
+    <ArticleEngagement slug={slug} collection="articulos" />
   </div>
 </BaseLayout>

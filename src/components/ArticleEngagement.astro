@@ -1,0 +1,413 @@
+---
+interface Props {
+  slug: string;
+  collection: 'articulos' | 'relatos';
+}
+
+const { slug, collection } = Astro.props;
+const pageKey = `${collection}/${slug}`;
+const commentsId = `comments-${collection}-${slug}`;
+
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+const configured = Boolean(supabaseUrl && supabaseAnonKey);
+---
+
+{configured && (
+  <section
+    class="engagement"
+    data-engagement
+    data-key={pageKey}
+    data-url={supabaseUrl}
+    data-anon-key={supabaseAnonKey}
+  >
+    <div class="engagement-votes">
+      <p class="votes-question">¿Te resultó útil este texto?</p>
+      <div class="votes" role="group" aria-label="Valorar este texto">
+        <button class="vote-btn vote-btn--like" type="button" data-vote="1" aria-pressed="false">
+          <span class="vote-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z" />
+              <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+            </svg>
+          </span>
+          <span class="vote-label">Me gusta</span>
+          <span class="vote-count" data-count="like">–</span>
+        </button>
+
+        <button class="vote-btn vote-btn--dislike" type="button" data-vote="-1" aria-pressed="false">
+          <span class="vote-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z" />
+              <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+            </svg>
+          </span>
+          <span class="vote-label">No me gusta</span>
+          <span class="vote-count" data-count="dislike">–</span>
+        </button>
+      </div>
+      <p class="vote-status" data-vote-status role="status" aria-live="polite"></p>
+    </div>
+
+    <section class="comments-block" aria-labelledby={commentsId}>
+      <header class="comments-header">
+        <h2 class="comments-title" id={commentsId}>Comentarios</h2>
+        <span class="comments-count" data-comments-count hidden>0</span>
+      </header>
+
+      <ol class="comments-list" data-comments-list>
+        <li class="comments-empty" data-comments-empty>Cargando comentarios…</li>
+      </ol>
+
+      <noscript>
+        <p class="comments-empty">Activa JavaScript para ver y escribir comentarios.</p>
+      </noscript>
+
+      <div class="comment-form-wrap">
+        <h3 class="comment-form-title">Dejá tu comentario</h3>
+        <form class="comment-form" data-comment-form>
+          <label class="comment-field">
+            <span class="comment-field-label">Nombre</span>
+            <input
+              type="text"
+              name="nombre"
+              maxlength="40"
+              placeholder="Tu nombre"
+              required
+              autocomplete="nickname"
+            />
+          </label>
+
+          <label class="comment-field">
+            <span class="comment-field-label">Comentario</span>
+            <textarea
+              name="cuerpo"
+              rows="4"
+              maxlength="2000"
+              placeholder="Escribí tu comentario…"
+              required
+              data-comment-body
+            ></textarea>
+          </label>
+
+          <input
+            class="comment-hp"
+            type="text"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          />
+
+          <div class="comment-form-footer">
+            <span class="comment-counter" data-comment-counter>0 / 2000</span>
+            <button class="comment-submit" type="submit">Publicar comentario</button>
+          </div>
+        </form>
+      </div>
+
+      <p class="comments-status" data-comments-status role="status" aria-live="polite"></p>
+    </section>
+  </section>
+)}
+
+<script>
+  interface VotosEstado {
+    likes: number;
+    dislikes: number;
+    mi_voto: number;
+  }
+
+  interface Comentario {
+    id: number;
+    nombre: string;
+    cuerpo: string;
+    created_at: string;
+  }
+
+  const VISITOR_KEY = 'digett:visitor';
+  const MAX_LARGO = 2000;
+
+  function visitorId(): string {
+    const stored = localStorage.getItem(VISITOR_KEY);
+    if (stored && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(stored)) {
+      return stored;
+    }
+
+    let id: string;
+    if (typeof crypto.randomUUID === 'function') {
+      id = crypto.randomUUID();
+    } else {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+
+    localStorage.setItem(VISITOR_KEY, id);
+    return id;
+  }
+
+  function formatDate(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('es', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  function avatarTone(name: string): string {
+    let hash = 0;
+    for (let i = 0; i < name.length; i += 1) {
+      hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+    }
+    return String(hash % 5);
+  }
+
+  function initial(name: string): string {
+    const clean = name.trim();
+    return clean ? clean.charAt(0).toLocaleUpperCase('es') : '?';
+  }
+
+  function init(section: HTMLElement) {
+    const key = section.dataset.key ?? '';
+    const url = section.dataset.url ?? '';
+    const anonKey = section.dataset.anonKey ?? '';
+    if (!key || !url || !anonKey) return;
+
+    const restUrl = `${url.replace(/\/$/, '')}/rest/v1`;
+    const apiHeaders = (extra: Record<string, string> = {}) => ({
+      apikey: anonKey,
+      Authorization: `Bearer ${anonKey}`,
+      ...extra,
+    });
+
+    async function rpc<T>(name: string, body: Record<string, unknown>): Promise<T> {
+      const response = await fetch(`${restUrl}/rpc/${name}`, {
+        method: 'POST',
+        headers: apiHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) {
+        throw new Error(`RPC ${name} falló con estado ${response.status}`);
+      }
+      const data: unknown = await response.json();
+      return (Array.isArray(data) ? data[0] : data) as T;
+    }
+
+    const voter = visitorId();
+    const voteButtons = Array.from(
+      section.querySelectorAll<HTMLButtonElement>('[data-vote]'),
+    );
+    const likeCount = section.querySelector<HTMLElement>('[data-count="like"]');
+    const dislikeCount = section.querySelector<HTMLElement>('[data-count="dislike"]');
+    const voteStatus = section.querySelector<HTMLElement>('[data-vote-status]');
+    const list = section.querySelector<HTMLElement>('[data-comments-list]');
+    const empty = section.querySelector<HTMLElement>('[data-comments-empty]');
+    const commentsCount = section.querySelector<HTMLElement>('[data-comments-count]');
+    const commentsStatus = section.querySelector<HTMLElement>('[data-comments-status]');
+    const form = section.querySelector<HTMLFormElement>('[data-comment-form]');
+    const bodyField = form?.querySelector<HTMLTextAreaElement>('[data-comment-body]');
+    const counter = section.querySelector<HTMLElement>('[data-comment-counter]');
+
+    let myVote = 0;
+    let voting = false;
+
+    function paintVotes(likes: number, dislikes: number, mine: number) {
+      myVote = mine;
+      if (likeCount) likeCount.textContent = String(likes);
+      if (dislikeCount) dislikeCount.textContent = String(dislikes);
+      for (const button of voteButtons) {
+        const pressed = Number(button.dataset.vote) === mine && mine !== 0;
+        button.setAttribute('aria-pressed', String(pressed));
+        button.disabled = false;
+      }
+    }
+
+    function setVoteStatus(message: string) {
+      if (voteStatus) voteStatus.textContent = message;
+    }
+
+    for (const button of voteButtons) {
+      button.addEventListener('click', async () => {
+        if (voting) return;
+        const chosen = Number(button.dataset.vote);
+        const next = myVote === chosen ? 0 : chosen;
+
+        voting = true;
+        voteButtons.forEach((b) => (b.disabled = true));
+        setVoteStatus('');
+
+        try {
+          const row = await rpc<VotosEstado>('votar', {
+            p_slug: key,
+            p_tipo: next,
+            p_visitor: voter,
+          });
+          paintVotes(Number(row.likes), Number(row.dislikes), Number(row.mi_voto));
+          setVoteStatus(next === 0 ? 'Voto retirado.' : '¡Gracias por tu voto!');
+        } catch {
+          voteButtons.forEach((b) => (b.disabled = false));
+          setVoteStatus('No se pudo registrar tu voto. Inténtalo de nuevo.');
+        } finally {
+          voting = false;
+        }
+      });
+    }
+
+    // Carga inicial de votos.
+    rpc<VotosEstado>('votos_leer', { p_slug: key, p_visitor: voter })
+      .then((row) => {
+        paintVotes(Number(row.likes), Number(row.dislikes), Number(row.mi_voto));
+      })
+      .catch(() => {
+        voteButtons.forEach((b) => (b.disabled = false));
+        setVoteStatus('No se pudieron cargar los votos.');
+      });
+
+    function updateCounter() {
+      if (counter && bodyField) {
+        counter.textContent = `${bodyField.value.length} / ${MAX_LARGO}`;
+      }
+    }
+
+    bodyField?.addEventListener('input', updateCounter);
+    updateCounter();
+
+    async function loadComments() {
+      if (!list) return;
+      const query = new URLSearchParams({
+        select: 'id,nombre,cuerpo,created_at',
+        slug: `eq.${key}`,
+        order: 'created_at.desc',
+        limit: '50',
+      });
+
+      let data: Comentario[] = [];
+      try {
+        const response = await fetch(`${restUrl}/comentarios?${query.toString()}`, {
+          headers: apiHeaders({ Accept: 'application/json' }),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        data = (await response.json()) as Comentario[];
+      } catch {
+        if (empty) empty.textContent = 'No se pudieron cargar los comentarios.';
+        return;
+      }
+
+      list.textContent = '';
+      if (commentsCount) {
+        commentsCount.textContent = String(data.length);
+        commentsCount.hidden = data.length === 0;
+      }
+
+      if (data.length === 0) {
+        if (empty) {
+          empty.textContent = 'Todavía no hay comentarios. ¡Sé el primero!';
+          list.appendChild(empty);
+        }
+        return;
+      }
+
+      for (const comment of data) {
+        const item = document.createElement('li');
+        item.className = 'comment';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'comment-avatar';
+        avatar.dataset.tone = avatarTone(comment.nombre);
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = initial(comment.nombre);
+
+        const main = document.createElement('div');
+        main.className = 'comment-main';
+
+        const head = document.createElement('div');
+        head.className = 'comment-head';
+
+        const name = document.createElement('span');
+        name.className = 'comment-name';
+        name.textContent = comment.nombre;
+
+        const date = document.createElement('time');
+        date.className = 'comment-date';
+        date.dateTime = comment.created_at;
+        date.textContent = formatDate(comment.created_at);
+
+        const body = document.createElement('p');
+        body.className = 'comment-body';
+        body.textContent = comment.cuerpo;
+
+        head.append(name, date);
+        main.append(head, body);
+        item.append(avatar, main);
+        list.appendChild(item);
+      }
+    }
+
+    loadComments();
+
+    if (form) {
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const nombre = String(formData.get('nombre') ?? '').trim();
+        const cuerpo = String(formData.get('cuerpo') ?? '').trim();
+        const honeypot = String(formData.get('website') ?? '').trim();
+
+        if (honeypot) {
+          form.reset();
+          updateCounter();
+          if (commentsStatus) commentsStatus.textContent = 'Comentario publicado.';
+          return;
+        }
+
+        if (!nombre || !cuerpo) {
+          if (commentsStatus) commentsStatus.textContent = 'Completa tu nombre y tu comentario.';
+          return;
+        }
+
+        const submit = form.querySelector<HTMLButtonElement>('[type="submit"]');
+        if (submit) submit.disabled = true;
+        if (commentsStatus) commentsStatus.textContent = 'Publicando…';
+
+        try {
+          const response = await fetch(`${restUrl}/comentarios`, {
+            method: 'POST',
+            headers: apiHeaders({
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal',
+            }),
+            body: JSON.stringify({ slug: key, nombre, cuerpo }),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          form.reset();
+          updateCounter();
+          if (commentsStatus) commentsStatus.textContent = '¡Comentario publicado!';
+          await loadComments();
+        } catch {
+          if (commentsStatus) {
+            commentsStatus.textContent =
+              'No se pudo publicar el comentario. Inténtalo más tarde.';
+          }
+        } finally {
+          if (submit) submit.disabled = false;
+        }
+      });
+    }
+  }
+
+  const sections = document.querySelectorAll<HTMLElement>('[data-engagement]');
+  sections.forEach((section) => {
+    try {
+      init(section);
+    } catch {
+      const status = section.querySelector<HTMLElement>('[data-vote-status]');
+      if (status) status.textContent = 'No se pudo conectar con los comentarios.';
+    }
+  });
+</script>
