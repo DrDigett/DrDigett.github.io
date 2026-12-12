@@ -186,6 +186,13 @@ declare module 'astro:content' {
   collection: "articulos";
   data: InferEntrySchema<"articulos">
 } & { render(): Render[".md"] };
+"comentarios-sobre-la-universidad.md": {
+	id: "comentarios-sobre-la-universidad.md";
+  slug: "comentarios-sobre-la-universidad";
+  body: string;
+  collection: "articulos";
+  data: InferEntrySchema<"articulos">
+} & { render(): Render[".md"] };
 "el-mito-de-la-razon.md": {
 	id: "el-mito-de-la-razon.md";
   slug: "el-mito-de-la-razon";
