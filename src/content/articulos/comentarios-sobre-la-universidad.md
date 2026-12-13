@@ -35,9 +35,10 @@ Entonces, ¿qué es la pertinencia? Si revisamos el *Documento de Política para
 
 Tenemos que ver que en nuestra sociedad capitalista depende del imperialismo imperante y eso se expresa en leyes acorde a dicho plan, dentro de ello hay necesidad de que la universidad peruana forme profesionales acorde a sus intereses, a los del sistema capitalista de opresión y explotación, dentro de este marco se establece en el artículo 52 de la ley el criterio "incubadora de empresas" cuya consecuencia es la vulneración del derecho fundamental a la educación superior para la clase trabajadora. Así que la calidad a la que se refieren estos escuderos no es más que una voz más del imperialismo.
 
+Entonces, ¿a qué concepto de calidad educativa debe dirigir la clase trabajadora? Pues sinceramente, no lo sé. Pero por lo que he avanzado en mis textos, he llegado a una primera "conclusión": una racional y crítica. La investigación es un derecho y deber de los estudiantes, derecho a ejercerla y deber de apuntarla a favor de la clase económica mayoritaria. Esta investigación debe producir conocimiento y este conocimiento solo se producirá en la misma vida de los trabajadores que le favorezcan en la lucha de clases.
+
 ## ¿Cómo el estamento estudiantil podría dirigir las decisiones de su universidad?
 
-Entonces, ¿a qué concepto de calidad educativa debe dirigir la clase trabajadora? Pues sinceramente, no lo sé. Pero por lo que he avanzado en mis textos, he llegado a una primera "conclusión": una racional y crítica. La investigación es un derecho y deber de los estudiantes, derecho a ejercerla y deber de apuntarla a favor de la clase económica mayoritaria. Esta investigación debe producir conocimiento y este conocimiento solo se producirá en la misma vida de los trabajadores que le favorezcan en la lucha de clases.
 
 Con una participación verdaderamente férrea y amplia en el cogobierno de la institución, pero injustamente la Ley 30220 limita la participación de los estudiantes en estos mecanismos. Pide que los estudiantes sean del tercio superior para poder ser elegidos —como si aquello fuera una garantía democrática— y el voto que tienen los estudiantes vale apenas una fracción del voto del estamento docente.
 
