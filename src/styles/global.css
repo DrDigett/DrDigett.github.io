@@ -621,6 +621,7 @@ img {
 .comment-name {
   font-weight: 700;
   color: var(--color-secondary);
+  overflow-wrap: anywhere;
 }
 
 .comment-date {

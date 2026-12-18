@@ -13,7 +13,7 @@ seguridad vive en las políticas **RLS** de la base.
 1. Crea un proyecto en [supabase.com/dashboard](https://supabase.com/dashboard).
 2. Abre **SQL Editor**, pega el contenido de [`supabase/schema.sql`](supabase/schema.sql)
    y ejecútalo. Crea las tablas `votos` y `comentarios`, sus políticas RLS y las
-   funciones RPC `votar` / `votos_leer`.
+   funciones RPC `votar` / `votos_leer` / `comentar`.
 3. En **Project Settings → API** copia la `Project URL` y la `anon public key`.
 
 ### 2. Configuración
@@ -57,6 +57,8 @@ sentencias para volver a `aprobado = false`.
 
 ### Notas
 
+- Los comentarios se insertan mediante la RPC `comentar(...)`, que valida/sanea
+  los datos en servidor; el cliente no tiene permiso de `insert` directo sobre la tabla.
 - Los votos se guardan con un identificador anónimo en `localStorage`; se puede
   reiniciar borrando datos del navegador (aceptable para un blog personal).
 - El plan gratuito de Supabase **pausa el proyecto tras ~7 días sin actividad**.

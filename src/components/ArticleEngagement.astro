@@ -194,7 +194,9 @@ const configured = Boolean(supabaseUrl && supabaseAnonKey);
       if (!response.ok) {
         throw new Error(`RPC ${name} falló con estado ${response.status}`);
       }
-      const data: unknown = await response.json();
+      const text = await response.text();
+      if (!text) return undefined as T;
+      const data: unknown = JSON.parse(text);
       return (Array.isArray(data) ? data[0] : data) as T;
     }
 
@@ -375,15 +377,7 @@ const configured = Boolean(supabaseUrl && supabaseAnonKey);
         if (commentsStatus) commentsStatus.textContent = 'Publicando…';
 
         try {
-          const response = await fetch(`${restUrl}/comentarios`, {
-            method: 'POST',
-            headers: apiHeaders({
-              'Content-Type': 'application/json',
-              Prefer: 'return=minimal',
-            }),
-            body: JSON.stringify({ slug: key, nombre, cuerpo }),
-          });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          await rpc<void>('comentar', { p_slug: key, p_nombre: nombre, p_cuerpo: cuerpo });
 
           form.reset();
           updateCounter();
